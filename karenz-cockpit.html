@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Karenz-Cockpit · Österreich 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#E7EAED; --surface:#FFFFFF; --surface-2:#F4F6F8;
+    --ink:#16202B; --muted:#5C6A78; --line:#D5DBE1;
+    --red:#C8102E; --green:#0F7A5F; --green-soft:#E3F1EC; --red-soft:#FBE7EA;
+    --gold:#9A6B00; --gold-soft:#F6ECD7;
+    --shadow:0 1px 2px rgba(20,32,43,.06),0 8px 24px rgba(20,32,43,.06); --r:14px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1180px;margin:0 auto;padding:28px 20px 80px}
+  .mono{font-family:'IBM Plex Mono',monospace;font-variant-numeric:tabular-nums}
+  h1,h2,h3{font-family:'Space Grotesk',sans-serif;margin:0;letter-spacing:-.01em}
+  header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:24px}
+  .title-block .eyebrow{font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+  h1{font-size:30px;font-weight:700;margin-top:6px;line-height:1.05}
+  h1 .at{color:var(--red)}
+  .stamp{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--muted);text-align:right;line-height:1.7}
+  .stamp b{color:var(--ink)}
+  .grid{display:grid;grid-template-columns:340px 1fr;gap:20px;align-items:start}
+  @media(max-width:880px){.grid{grid-template-columns:1fr}}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
+  .card .hd{padding:14px 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between}
+  .card .hd h2{font-size:14px;font-weight:600}
+  .card .bd{padding:18px}
+  .ctrl{margin-bottom:16px}
+  .ctrl:last-child{margin-bottom:0}
+  .ctrl label{display:block;font-size:13px;font-weight:600;margin-bottom:7px}
+  .ctrl .hint{font-size:11.5px;color:var(--muted);margin-top:6px;line-height:1.45}
+  .subhead{font-family:'Space Grotesk';font-size:13px;font-weight:700;margin:6px 0 12px;padding-top:14px;border-top:1px solid var(--line);display:flex;align-items:center;gap:8px}
+  .subhead .dot{width:9px;height:9px;border-radius:50%}
+  .subhead.v .dot{background:var(--red)} .subhead.m .dot{background:var(--green)}
+  .field{display:flex;align-items:center;border:1px solid var(--line);border-radius:9px;background:var(--surface-2);overflow:hidden}
+  .field span{padding:0 11px;color:var(--muted);font-size:13px}
+  .field input{flex:1;border:0;background:transparent;padding:10px 11px 10px 0;font-family:'IBM Plex Mono',monospace;font-size:14px;color:var(--ink);width:100%}
+  .field input:focus{outline:none}
+  .field:focus-within{border-color:var(--ink)}
+  .seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:4px}
+  .seg button{border:0;background:transparent;padding:9px 6px;border-radius:7px;font-family:Inter;font-size:12.5px;font-weight:600;color:var(--muted);cursor:pointer;transition:.12s}
+  .seg button.on{background:var(--ink);color:#fff}
+  .vseg{display:inline-flex;background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:3px;gap:3px}
+  .vseg button{border:0;background:transparent;padding:6px 11px;border-radius:6px;font-size:11.5px;font-weight:600;color:var(--muted);cursor:pointer;font-family:Inter}
+  .vseg button.on{background:var(--ink);color:#fff}
+  .slider-row{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+  .slider-row .val{font-family:'IBM Plex Mono',monospace;font-size:15px;font-weight:600}
+  input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:5px;border-radius:5px;background:var(--line);outline:none;margin:8px 0 2px}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:19px;height:19px;border-radius:50%;background:var(--ink);cursor:pointer;border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+  input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--ink);cursor:pointer;border:3px solid #fff}
+  input[type=range].papa::-webkit-slider-thumb{background:var(--red)}
+  input[type=range].mama::-webkit-slider-thumb{background:var(--green)}
+  .toggle{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .switch{position:relative;width:46px;height:26px;flex:0 0 auto}
+  .switch input{opacity:0;width:0;height:0}
+  .track{position:absolute;inset:0;background:var(--line);border-radius:26px;transition:.15s;cursor:pointer}
+  .track::before{content:"";position:absolute;width:20px;height:20px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.15s;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+  .switch input:checked + .track{background:var(--red)}
+  .switch input.green:checked + .track{background:var(--green)}
+  .switch input.gold:checked + .track{background:var(--gold)}
+  .switch input:checked + .track::before{transform:translateX(20px)}
+  .presets{display:flex;gap:8px;flex-wrap:wrap}
+  .presets button{flex:1;min-width:84px;border:1px solid var(--line);background:var(--surface);border-radius:9px;padding:9px 8px;font-size:11.5px;font-weight:600;cursor:pointer;color:var(--ink);transition:.12s;line-height:1.2}
+  .presets button:hover{border-color:var(--ink)}
+  .presets button.rec{border-color:var(--red);color:var(--red)}
+  .presets button.base{border-color:var(--muted);color:var(--muted)}
+  .kpis{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media(max-width:520px){.kpis{grid-template-columns:1fr}}
+  .kpi{border:1px solid var(--line);border-radius:12px;padding:16px 16px 14px;position:relative;overflow:hidden}
+  .kpi.geld{background:var(--green-soft);border-color:#BfE0D5}
+  .kpi.papa{background:var(--red-soft);border-color:#F1C9D0}
+  .kpi .k-lab{font-size:11.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+  .kpi .k-val{font-family:'Space Grotesk';font-size:30px;font-weight:700;margin-top:4px;line-height:1}
+  .kpi.geld .k-val{color:var(--green)} .kpi.papa .k-val{color:var(--red)}
+  .kpi .k-sub{font-size:12px;color:var(--muted);margin-top:6px}
+  .tradeoff{margin-top:16px;border:1px solid var(--line);border-radius:12px;padding:16px}
+  .tradeoff .tl{display:flex;justify-content:space-between;font-size:11.5px;font-weight:600;color:var(--muted);margin-bottom:9px}
+  .tradeoff .tl .a{color:var(--green)} .tradeoff .tl .b{color:var(--red)}
+  .bar{position:relative;height:10px;border-radius:6px;background:linear-gradient(90deg,var(--green),#C9CDD2 50%,var(--red));cursor:grab;touch-action:none}
+  .bar.drag{cursor:grabbing}
+  .bar .dot{position:absolute;top:50%;width:20px;height:20px;border-radius:50%;background:#fff;border:3px solid var(--ink);transform:translate(-50%,-50%);transition:left .25s;cursor:grab;pointer-events:none}
+  .bar.drag .dot{transition:none}
+  .tradeoff .cap{font-size:11.5px;color:var(--muted);margin-top:10px;line-height:1.55}
+  .strip{display:grid;grid-template-columns:repeat(5,1fr);gap:0;margin-top:14px;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  @media(max-width:640px){.strip{grid-template-columns:1fr 1fr}}
+  @media(max-width:380px){.strip{grid-template-columns:1fr}}
+  .strip .s{padding:13px 15px;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+  .strip .s .l{font-size:11px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.03em}
+  .strip .s .v{font-family:'IBM Plex Mono';font-size:16px;font-weight:600;margin-top:3px}
+  .strip .s.hero{background:var(--surface-2)}
+  .strip .s.hero .v{font-size:19px;color:var(--ink)}
+  .strip .s .vsub{font-family:'IBM Plex Mono';font-size:10.5px;color:var(--muted);margin-top:3px}
+  .badge{display:inline-block;font-size:11px;font-weight:600;padding:2px 8px;border-radius:20px;margin-top:4px}
+  .badge.yes{background:var(--green-soft);color:var(--green)} .badge.no{background:var(--surface-2);color:var(--muted)}
+  .warn{margin-top:14px;border:1px solid #F1C9D0;background:var(--red-soft);border-radius:10px;padding:11px 14px;font-size:12.5px;color:#8c1023;line-height:1.55;display:none}
+  .warn.show{display:block}
+  .ledger-card{margin-top:20px}
+  .field input[type=date]{font-family:'IBM Plex Mono',monospace;cursor:pointer}
+  .dl-card{margin-top:20px}
+  .dl-list{display:flex;flex-direction:column}
+  .dl{display:grid;grid-template-columns:78px 1fr auto;gap:13px;align-items:start;padding:12px 0;border-bottom:1px solid var(--surface-2);border-left:3px solid transparent;padding-left:12px;margin-left:-12px}
+  .dl:last-child{border-bottom:0}
+  .dl.req{border-left-color:var(--red)}
+  .dl.anchor{opacity:.65}
+  .dl-date{font-family:'IBM Plex Mono',monospace;font-size:12.5px;font-weight:600;color:var(--ink);padding-top:1px}
+  .dl-title{font-size:13px;font-weight:600;line-height:1.3}
+  .dl-note{font-size:11.5px;color:var(--muted);margin-top:3px;line-height:1.45}
+  .dl-flag{font-size:10.5px;font-weight:700;padding:3px 9px;border-radius:20px;white-space:nowrap}
+  .dl-flag.over{background:var(--red-soft);color:var(--red)}
+  .dl-flag.soon{background:var(--gold-soft);color:var(--gold)}
+  .dl-flag.ok{background:var(--surface-2);color:var(--muted)}
+  .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:11.5px;color:var(--muted)}
+  .legend i{width:10px;height:10px;border-radius:3px;display:inline-block;margin-right:5px;vertical-align:middle}
+  .i-sal{background:#9AA7B4}.i-eaF{background:var(--red)}.i-wg{background:#2E6E8E}.i-kbg{background:var(--green)}.i-ugp{background:var(--gold)}.i-alg{background:#7A6BB0}
+  .tbl-scroll{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;font-size:12.5px}
+  th,td{padding:7px 10px;text-align:right;white-space:nowrap}
+  th{font-family:'IBM Plex Mono';font-size:10.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);font-weight:500;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--surface)}
+  th:first-child,td:first-child{text-align:left}
+  td{border-bottom:1px solid var(--surface-2)}
+  td.mono{font-family:'IBM Plex Mono'}
+  td.cell-status{text-align:left;vertical-align:top}
+  .cell-eur{font-size:11px;color:var(--muted);margin-top:3px}
+  tr:hover td{background:var(--surface-2)}
+  .tag{font-size:10.5px;font-weight:600;padding:2px 7px;border-radius:5px}
+  .tag.arbeit{background:#EEF1F4;color:#5C6A78}
+  .tag.papa{background:var(--red-soft);color:var(--red)}
+  .tag.karenz{background:var(--red-soft);color:var(--red)}
+  .tag.wg{background:#E3EEF4;color:#2E6E8E}
+  .tag.kbgm{background:var(--green-soft);color:var(--green)}
+  .tag.ugp{background:var(--gold-soft);color:var(--gold)}
+  .tag.alg{background:#EAE6F4;color:#5A4B8A}
+  .tag.none{background:var(--surface-2);color:var(--muted)}
+  tfoot td{border-top:1px solid var(--line);font-family:'IBM Plex Mono'}
+  tfoot tr.sum td{border-top:2px solid var(--ink);font-weight:600}
+  tfoot tr.addrow td{color:var(--muted);font-weight:500;font-family:Inter;font-size:11.5px}
+  tfoot tr.addrow td.mono{font-family:'IBM Plex Mono';color:var(--green)}
+  tfoot tr.grand td{font-weight:700;border-top:2px solid var(--ink)}
+  .ref{font-size:11px;color:var(--muted);line-height:1.6;margin-top:18px;border-top:1px solid var(--line);padding-top:14px}
+  .ref b{color:var(--ink)}
+  .ref a{color:var(--muted);text-decoration:none;border-bottom:1px solid var(--line)}
+  .ref a:hover{color:var(--ink);border-color:var(--ink)}
+  .srcs{margin-top:14px;display:grid;grid-template-columns:1fr 1fr;gap:14px 26px}
+  @media(max-width:640px){.srcs{grid-template-columns:1fr}}
+  .srcs .grp b{display:block;color:var(--ink);margin-bottom:5px;font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;font-family:'IBM Plex Mono',monospace}
+  .srcs .grp a{display:block;margin-bottom:3px;line-height:1.4}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="title-block">
+      <div class="eyebrow">Elternleistungen · Stand 2026</div>
+      <h1>Karenz&#8209;Cockpit <span class="at">AT</span></h1>
+    </div>
+    <div class="stamp">
+      Geburtstermin <b id="stampBirth">20. Aug 2026</b><br>
+      je Elternteil: erwerbstätig oder ALG/UGP<br>
+      Systeme: ÖGK · AMS · AK · BMF
+    </div>
+  </header>
+
+  <div class="grid">
+    <!-- CONTROLS -->
+    <div class="card">
+      <div class="hd"><h2>Stellschrauben</h2></div>
+      <div class="bd">
+
+        <div class="ctrl">
+          <label>Errechneter Geburtstermin</label>
+          <div class="field"><input type="date" id="birth" value="2026-08-20"></div>
+          <div class="hint">Alle Phasen, Beträge und Fristen werden ab diesem Termin gerechnet.</div>
+        </div>
+
+        <div class="ctrl">
+          <label>Szenario&#8209;Vorlagen</label>
+          <div class="presets">
+            <button data-preset="base" class="base">Nur Mutter (Basis)</button>
+            <button data-preset="geld">Geld max.</button>
+            <button data-preset="papa">Papa&#8209;Zeit max.</button>
+            <button data-preset="balance" class="rec">Ausgewogen ★</button>
+          </div>
+        </div>
+
+        <div class="ctrl">
+          <label>KBG&#8209;System <span style="font-weight:400;color:var(--muted)">(bindet beide Eltern)</span></label>
+          <div class="seg" id="sysSeg">
+            <button data-sys="ea" class="on">Einkommensabhängig</button>
+            <button data-sys="konto">Pauschal (Konto)</button>
+          </div>
+          <div class="hint" id="sysHint"></div>
+        </div>
+
+        <!-- VATER -->
+        <div class="subhead v"><span class="dot"></span>Vater (Partner)</div>
+
+        <div class="ctrl">
+          <label>Status</label>
+          <div class="seg" id="vEmpSeg">
+            <button data-v="emp" class="on">erwerbstätig</button>
+            <button data-v="non">nicht erwerbstätig</button>
+          </div>
+        </div>
+        <div class="ctrl" id="vSalWrap">
+          <label>Netto&#8209;Monatsgehalt</label>
+          <div class="field"><span>€</span><input type="text" id="vSal" value="4.500"></div>
+          <div class="hint">13./14. werden als 2 weitere Netto&#8209;Monatsgehälter ergänzt und bei Karenz anteilig gekürzt.</div>
+        </div>
+        <div class="ctrl" id="vNonWrap" style="display:none">
+          <label>Arbeitslosengeld / Tag</label>
+          <div class="field"><span>€</span><input type="text" id="vAlg" value="78,77"></div>
+          <div class="seg" style="margin-top:8px" id="vModeSeg">
+            <button data-vm="alg" class="on">ALG</button>
+            <button data-vm="ugp">UGP</button>
+          </div>
+          <div class="hint">UGP = AMS&#8209;Gründungsprogramm: ALG + ~5&nbsp;€/Tag, max. ~9&nbsp;Mon., schließt KBG aus.</div>
+        </div>
+        <div class="ctrl">
+          <div class="slider-row"><label style="margin:0" id="vKarLab">Karenz / KBG ab Geburt</label><span class="val" id="vKarVal">5 Mon.</span></div>
+          <input type="range" class="papa" id="vKar" min="0" max="14" step="1" value="5">
+        </div>
+        <div class="ctrl" id="vPapaWrap">
+          <div class="toggle">
+            <div><label style="margin:0">Papamonat + Familienzeitbonus</label><div class="hint" style="margin-top:4px">1 Monat zusätzlich, 54,87&nbsp;€/Tag (nur erwerbstätig)</div></div>
+            <label class="switch"><input type="checkbox" id="vPapa"><span class="track"></span></label>
+          </div>
+        </div>
+
+        <!-- MUTTER -->
+        <div class="subhead m"><span class="dot"></span>Mutter (gebärend)</div>
+
+        <div class="ctrl">
+          <label>Status</label>
+          <div class="seg" id="mEmpSeg">
+            <button data-m="emp">erwerbstätig</button>
+            <button data-m="non" class="on">nicht erwerbstätig</button>
+          </div>
+        </div>
+        <div class="ctrl" id="mSalWrap" style="display:none">
+          <label>Netto&#8209;Monatsgehalt</label>
+          <div class="field"><span>€</span><input type="text" id="mSal" value="3.000"></div>
+          <div class="hint">Wochengeld basiert dann auf dem Gehalt (inkl. anteiliger Sonderzahlungen).</div>
+        </div>
+        <div class="ctrl" id="mNonWrap">
+          <label>Arbeitslosengeld / Tag</label>
+          <div class="field"><span>€</span><input type="text" id="mAlg" value="78,77"></div>
+          <div class="seg" style="margin-top:8px" id="mModeSeg">
+            <button data-mm="alg" class="on">ALG</button>
+            <button data-mm="ugp">UGP</button>
+          </div>
+          <div class="hint">Wochengeld = ALG × 1,8 = <b id="wgShow"></b>/Tag. UGP statt KBG: ALG&#8209;Niveau, max. ~9&nbsp;Mon.</div>
+        </div>
+        <div class="ctrl">
+          <div class="slider-row"><label style="margin:0" id="mKbgLab">KBG / UGP nach Wochengeld</label><span class="val" id="mKbgVal">6 Mon.</span></div>
+          <input type="range" class="mama" id="mKbg" min="0" max="24" step="1" value="6">
+          <div class="hint" id="mKbgHint"></div>
+        </div>
+
+        <!-- GEMEINSAM -->
+        <div class="subhead" style="border-color:var(--line)"><span class="dot" style="background:var(--muted)"></span>Gemeinsam</div>
+        <div class="ctrl">
+          <div class="toggle">
+            <div><label style="margin:0">Max. Zuverdienst bei KBG</label><div class="hint" style="margin-top:4px" id="zvHint"></div></div>
+            <label class="switch"><input type="checkbox" class="green" id="zv"><span class="track"></span></label>
+          </div>
+        </div>
+        <div class="ctrl">
+          <div class="toggle">
+            <div><label style="margin:0">Steuereffekt schätzen (ANV)</label><div class="hint" style="margin-top:4px">Familienbonus + Karenz&#8209;Rückerstattung</div></div>
+            <label class="switch"><input type="checkbox" class="gold" id="tax" checked><span class="track"></span></label>
+          </div>
+          <div id="taxWrap" style="margin-top:12px">
+            <label>Erwerbst. Elternteil — zu verst. Jahreseinkommen</label>
+            <div class="field"><span>€</span><input type="text" id="taxInc" value="78.000"></div>
+            <div class="hint">Vollzeit, brutto minus SV (vom Lohnzettel / FinanzOnline).</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- RESULTS -->
+    <div>
+      <div class="card">
+        <div class="hd"><h2>Ergebnis</h2><span class="mono" style="font-size:12px;color:var(--muted)">Mutterschutz → Ende der Leistungen</span></div>
+        <div class="bd">
+          <div class="kpis">
+            <div class="kpi geld">
+              <div class="k-lab">Familienleistungen gesamt</div>
+              <div class="k-val mono" id="kBenefit">–</div>
+              <div class="k-sub" id="kBenefitSub">Wochengeld + KBG/UGP/ALG + Boni (ohne Gehalt/Steuer)</div>
+            </div>
+            <div class="kpi papa">
+              <div class="k-lab">Papa&#8209;Zeit mit Kind</div>
+              <div class="k-val mono" id="kPapa">–</div>
+              <div class="k-sub" id="kPapaSub">bezahlte Freistellung</div>
+            </div>
+          </div>
+
+          <div class="tradeoff">
+            <div class="tl"><span class="a">◀ mehr Geld</span><span>↔ ziehen oder Regler nutzen</span><span class="b">mehr Papa&#8209;Zeit ▶</span></div>
+            <div class="bar" id="bar"><div class="dot" id="dot" style="left:50%"></div></div>
+            <div class="cap" id="tradeCap"></div>
+          </div>
+
+          <div class="strip">
+            <div class="s hero"><div class="l">Ø Haushalt / Monat</div><div class="v" id="sAvg">–</div><div class="vsub" id="sAvgSub"></div></div>
+            <div class="s"><div class="l">Haushalt gesamt</div><div class="v" id="sHouse">–</div></div>
+            <div class="s"><div class="l">Tagsatz Vater (Leave)</div><div class="v" id="sRateF">–</div></div>
+            <div class="s"><div class="l">Steuergutschrift</div><div class="v" id="sTax">–</div></div>
+            <div class="s"><div class="l">Partnerbonus</div><div class="badge" id="sBonus">–</div></div>
+          </div>
+
+          <div class="warn" id="warn"></div>
+        </div>
+      </div>
+
+      <div class="card dl-card">
+        <div class="hd"><h2>Fristen &amp; Anmeldungen</h2><span class="mono" style="font-size:12px;color:var(--muted)">ab errechnetem Termin</span></div>
+        <div class="bd">
+          <div class="dl-list" id="dlList"></div>
+          <div class="hint" style="margin-top:14px">Rot markiert = verpflichtende Meldefrist (sonst Verlust des Rechtsanspruchs). Status („vorbei" / „in X T") bezieht sich auf das heutige Datum im Browser. Fristen erscheinen nur für tatsächlich gewählte Leistungen.</div>
+        </div>
+      </div>
+
+      <div class="card ledger-card">
+        <div class="hd" style="flex-wrap:wrap;gap:12px">
+          <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+            <h2 id="ledgerTitle">Phasen&#8209;Ledger</h2>
+            <div class="legend">
+              <span><i class="i-sal"></i>Gehalt</span>
+              <span><i class="i-eaF"></i>Karenz/KBG</span>
+              <span><i class="i-wg"></i>Wochengeld</span>
+              <span><i class="i-ugp"></i>UGP</span>
+              <span><i class="i-alg"></i>ALG</span>
+            </div>
+          </div>
+          <div class="vseg" id="viewSeg">
+            <button data-view="week">Wochen</button>
+            <button data-view="month">Monate</button>
+            <button data-view="phase" class="on">Phasen</button>
+          </div>
+        </div>
+        <div class="bd" style="padding:0">
+          <div class="tbl-scroll">
+            <table id="ledger">
+              <thead><tr><th>Zeitraum</th><th>Wo.</th><th>Vater</th><th>Mutter</th><th>Haushalt €</th></tr></thead>
+              <tbody></tbody>
+              <tfoot></tfoot>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="ref">
+        <b>Werte 2026:</b> ea&#8209;KBG 80&nbsp;% des Netto, max. 80,12&nbsp;€/Tag · Sonderleistung (nicht erwerbstätig) 41,14&nbsp;€/Tag · KBG&#8209;Konto 15.016/18.760&nbsp;€ · Familienzeitbonus 54,87&nbsp;€/Tag · Wochengeld = ALG×1,8 bzw. ~Nettogehalt · UGP = ALG + ~5&nbsp;€/Tag (max. 9&nbsp;Mon., schließt KBG aus) · Partnerbonus 2×500&nbsp;€ · Familienbonus max. 166,68&nbsp;€/Mon./Kind (ganz bei einem Elternteil oder je 83,34&nbsp;€ geteilt) · ESt 0/20/30/40/48/50/55&nbsp;% · gleichzeitiger KBG&#8209;Bezug nur 31&nbsp;Tage beim Wechsel.
+        <b>Steuer, UGP und ALG&#8209;Dauer sind Schätzungen.</b> ALG erfordert Verfügbarkeit und ist begrenzt (~20–52&nbsp;Wochen). <b>Keine Rechts- oder Steuerberatung.</b> Im Zweifel: ÖGK&#8209;Infoline Kinderbetreuungsgeld 0800&nbsp;240&nbsp;014, AMS, Arbeiterkammer.
+
+        <div class="srcs">
+          <div class="grp">
+            <b>Kinderbetreuungsgeld &amp; Karenz</b>
+            <a href="https://www.oesterreich.gv.at/de/themen/familie_und_partnerschaft/finanzielle-unterstuetzungen/3/7" target="_blank" rel="noopener">oesterreich.gv.at — KBG Übersicht</a>
+            <a href="https://www.oesterreich.gv.at/de/themen/familie_und_partnerschaft/finanzielle-unterstuetzungen/3/2/Seite.080613" target="_blank" rel="noopener">oesterreich.gv.at — KBG-Systeme (ea / Konto)</a>
+            <a href="https://www.oesterreich.gv.at/de/themen/familie_und_partnerschaft/finanzielle-unterstuetzungen/3/2/1/Seite.080614" target="_blank" rel="noopener">oesterreich.gv.at — einkommensabh. KBG</a>
+            <a href="https://www.bundeskanzleramt.gv.at/agenda/familie/kinderbetreuungsgeld/basisinformationen-kinderbetreuungsgeld/einkommensabhaengiges-kinderbetreuungsgeld.html" target="_blank" rel="noopener">BKA — einkommensabh. KBG (365/426 Tage)</a>
+            <a href="https://www.bundeskanzleramt.gv.at/agenda/familie/kinderbetreuungsgeld/antragstellung-formulare-kinderbetreuungsgeld.html" target="_blank" rel="noopener">BKA — Antrag &amp; Formulare</a>
+            <a href="https://www.ams.at/arbeitsuchende/karenz-und-wiedereinstieg/elternkarenz-kinderbetreuungsgeld" target="_blank" rel="noopener">AMS — Elternkarenz &amp; Karenzmodelle</a>
+          </div>
+          <div class="grp">
+            <b>Familienzeitbonus &amp; Partnerbonus</b>
+            <a href="https://www.oesterreich.gv.at/de/themen/familie_und_partnerschaft/finanzielle-unterstuetzungen/Seite.080623" target="_blank" rel="noopener">oesterreich.gv.at — Familienzeitbonus (Papamonat)</a>
+          </div>
+          <div class="grp">
+            <b>Arbeitslosengeld &amp; Zuverdienst</b>
+            <a href="https://www.arbeiterkammer.at/beratung/arbeitundrecht/Arbeitslosigkeit/Arbeitslosengeld.html" target="_blank" rel="noopener">AK — Arbeitslosengeld</a>
+            <a href="https://www.arbeiterkammer.at/beratung/arbeitundrecht/Arbeitslosigkeit/Ab-2026-Geringfuegiger-Zuverdienst-zum-Arbeitslosengeld-e.html" target="_blank" rel="noopener">AK — Zuverdienst ab 2026 (eingeschränkt)</a>
+            <a href="https://www.ams.at/arbeitsuchende/arbeitslos-was-tun/arbeitslos-geringfuegig-beschaeftigt" target="_blank" rel="noopener">AMS — geringfügig beschäftigt ab 2026</a>
+            <a href="https://www.ams.at/arbeitsuchende/topicliste/geringfuegigkeitsgrenze" target="_blank" rel="noopener">AMS — Geringfügigkeitsgrenze (551,10&nbsp;€)</a>
+          </div>
+          <div class="grp">
+            <b>Familienbonus Plus &amp; Steuer</b>
+            <a href="https://www.bmf.gv.at/themen/steuern/arbeitnehmerveranlagung/steuertarif-steuerabsetzbetraege/familienbonus-plus.html" target="_blank" rel="noopener">BMF — Familienbonus Plus</a>
+            <a href="https://www.bmf.gv.at/themen/steuern/arbeitnehmerveranlagung/steuertarif-steuerabsetzbetraege/familienbonusplus-faq.html" target="_blank" rel="noopener">BMF — Familienbonus Plus FAQ (Aufteilung)</a>
+            <a href="https://www.arbeiterkammer.at/beratung/steuerundeinkommen/steuertipps/Familienbonus.html" target="_blank" rel="noopener">AK — Familienbonus Plus</a>
+            <a href="https://www.oesterreich.gv.at/de/themen/steuern_und_finanzen/unterstuetzungen_beihilfen_und_foerderungen/sonstige_beihilfen_und_foerderungen/2/Seite.450114" target="_blank" rel="noopener">oesterreich.gv.at — Familienbonus &amp; Kindermehrbetrag</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const C={fzb:54.87, eaMax:80.12, eaSonder:41.14, kontoSolo:15016, kontoBoth:18760, kMin:17.65, kMax:41.14,
+         bonusEach:500, dpm:30.44, ugpSurcharge:5, ugpMaxMonths:9, fbMonthly:166.68, zvEa:8600, zvKonto:18000, algMaxDays:210};
+const $=id=>document.getElementById(id);
+const eur=n=>Math.round(n).toLocaleString('de-AT');
+const eur2=n=>n.toLocaleString('de-AT',{minimumFractionDigits:2,maximumFractionDigits:2});
+const parseNum=s=>parseFloat(String(s).replace(/\./g,'').replace(',','.'))||0;
+const sgn=n=>n>=0?'+':'−';
+
+function tariff(y){
+  const B=[[13539,0],[21992,.20],[36458,.30],[70365,.40],[104859,.48],[1000000,.50],[Infinity,.55]];
+  let t=0,p=0;
+  for(const [cap,rate] of B){ if(y>cap){t+=(cap-p)*rate;p=cap;} else {t+=(y-p)*rate;return Math.max(0,t);} }
+  return t;
+}
+
+let state={ sys:'ea', birthISO:'2026-08-20',
+  vEmp:true,  vSal:4500, vAlg:78.77, vUgp:false, vKar:5, vPapa:false,
+  mEmp:false, mSal:3000, mAlg:78.77, mUgp:false, mKbg:6,
+  zv:false, tax:true, taxInc:78000, ledgerView:'phase' };
+
+function simulate(s){
+  const DAY=86400000, dpm=C.dpm;
+  const bp=(s.birthISO||'2026-08-20').split('-').map(Number);
+  const bMs=Date.UTC(bp[0],bp[1]-1,bp[2]);
+  const msStart=bMs-56*DAY, msPostEnd=bMs+56*DAY;
+  const ugpCap=Math.round(C.ugpMaxMonths*dpm);
+
+  const vSalD=s.vEmp?s.vSal*12/365:0, mSalD=s.mEmp?s.mSal*12/365:0;
+  const vEaKbg=s.vEmp?Math.min(C.eaMax,0.8*vSalD):C.eaSonder;
+  const mEaKbg=s.mEmp?Math.min(C.eaMax,0.8*mSalD):C.eaSonder;
+  const wgDaily=s.mEmp ? s.mSal*14/365 : s.mAlg*1.8;
+
+  const papaDays=(s.vEmp&&s.vPapa)?31:0;
+  const vKarDays=Math.round(s.vKar*dpm), mKbgDur=Math.round(s.mKbg*dpm);
+  const vLeaveTotal=papaDays+vKarDays;
+  const vUgpMode=!s.vEmp&&s.vUgp, mUgpMode=!s.mEmp&&s.mUgp;
+  const vDrawsKbg=vKarDays>0&&!vUgpMode, mDrawsKbg=mKbgDur>0&&!mUgpMode;
+
+  // konto pot (only KBG-drawing parents share it)
+  let kontoDaily=0,kontoFlag='';
+  if(s.sys==='konto'){
+    const fK=vDrawsKbg?vKarDays:0, mK=mDrawsKbg?mKbgDur:0, tot=fK+mK;
+    const pot=(fK>0&&mK>0)?C.kontoBoth:C.kontoSolo;
+    if(tot>0){ kontoDaily=pot/tot; if(kontoDaily>C.kMax){kontoDaily=C.kMax;kontoFlag='kurz';} if(kontoDaily<C.kMin){kontoDaily=C.kMin;kontoFlag='lang';} }
+  }
+
+  // sequential KBG: mother-KBG after father-KBG only if BOTH draw KBG
+  const fKbgEndMs=bMs+vLeaveTotal*DAY;
+  const bothKbg=vDrawsKbg&&mDrawsKbg;
+  const mKbgStart=bothKbg?Math.max(msPostEnd,fKbgEndMs-31*DAY):msPostEnd;
+  const motherEnd=msPostEnd+ (mUgpMode?Math.min(mKbgDur,ugpCap):mKbgDur)*DAY;
+  const benefitEnd=Math.max(msPostEnd, fKbgEndMs, mKbgStart+mKbgDur*DAY, motherEnd);
+
+  const vBase=()=> s.vEmp?{lab:'Gehalt',rate:vSalD,kind:'sal'}:{lab:'ALG',rate:s.vAlg,kind:'alg'};
+  const fatherDay=ms=>{
+    const off=Math.floor((ms-bMs)/DAY);
+    if(ms<bMs) return vBase();
+    if(off<papaDays) return {lab:'Papamonat',rate:C.fzb,kind:'fzb'};
+    if(off>=papaDays && off<vLeaveTotal){
+      if(vUgpMode) return {lab:'UGP',rate:s.vAlg+C.ugpSurcharge,kind:'ugp'};
+      if(s.sys==='ea' && off>=365) return s.vEmp?{lab:'Karenz (unbez.)',rate:0,kind:'none'}:vBase();
+      return {lab:s.vEmp?'Karenz':'KBG',rate:s.sys==='ea'?vEaKbg:kontoDaily,kind:'kbg'};
+    }
+    return vBase();
+  };
+  const mBase=()=> s.mEmp?{lab:'Gehalt',rate:mSalD,kind:'sal'}:{lab:'ALG',rate:s.mAlg,kind:'alg'};
+  const motherDay=ms=>{
+    if(ms>=msStart&&ms<msPostEnd) return {lab:'Wochengeld',rate:wgDaily,kind:'wg'};
+    if(ms<msStart) return mBase();
+    if(mUgpMode){ if(ms>=msPostEnd&&ms<msPostEnd+Math.min(mKbgDur,ugpCap)*DAY) return {lab:'UGP',rate:s.mAlg+C.ugpSurcharge,kind:'ugp'}; return mBase(); }
+    if(ms>=mKbgStart && ms<mKbgStart+mKbgDur*DAY){
+      if(s.sys==='ea' && (ms-bMs)/DAY>=426) return mBase();
+      return {lab:s.mEmp?'Karenz':'KBG',rate:s.sys==='ea'?mEaKbg:kontoDaily,kind:'kbg'};
+    }
+    return mBase();
+  };
+
+  let benefit=0, householdLZ=0, vKbgDays=0, mKbgDays=0, vWork=0, mWork=0, eaCapped=false;
+  let vAlgU=0,vUgpU=0,mAlgU=0,mUgpU=0;
+  const vLeaveYr={}, mLeaveYr={};
+  const segs=[]; let cur=null;
+  for(let ms=msStart; ms<benefitEnd; ms+=DAY){
+    let f=fatherDay(ms), m=motherDay(ms);
+    if(f.kind==='alg'){ if(vAlgU>=C.algMaxDays) f={lab:'—',rate:0,kind:'none'}; else vAlgU++; }
+    if(f.kind==='ugp'){ if(vUgpU>=ugpCap) f={lab:'—',rate:0,kind:'none'}; else vUgpU++; }
+    if(m.kind==='alg'){ if(mAlgU>=C.algMaxDays) m={lab:'—',rate:0,kind:'none'}; else mAlgU++; }
+    if(m.kind==='ugp'){ if(mUgpU>=ugpCap) m={lab:'—',rate:0,kind:'none'}; else mUgpU++; }
+
+    if(f.kind==='kbg') vKbgDays++;
+    if(m.kind==='kbg') mKbgDays++;
+    if(f.kind==='sal') vWork++;
+    if(m.kind==='sal') mWork++;
+    if(f.kind==='none'&&f.lab.indexOf('Karenz')===0) eaCapped=true;
+    if(ms>=bMs){
+      if(s.vEmp && f.kind!=='sal'){ const y=new Date(ms).getUTCFullYear(); vLeaveYr[y]=(vLeaveYr[y]||0)+1; }
+      if(s.mEmp && m.kind!=='sal'){ const y=new Date(ms).getUTCFullYear(); mLeaveYr[y]=(mLeaveYr[y]||0)+1; }
+    }
+    benefit += (f.kind==='sal'?0:f.rate) + (m.kind==='sal'?0:m.rate);
+    householdLZ += f.rate + m.rate;
+    if(!cur||cur.fLab!==f.lab||cur.mLab!==m.lab){ cur={start:ms,end:ms+DAY,days:1,fLab:f.lab,mLab:m.lab,fSum:f.rate,mSum:m.rate}; segs.push(cur); }
+    else { cur.end=ms+DAY; cur.days++; cur.fSum+=f.rate; cur.mSum+=m.rate; }
+  }
+
+  let bonus=0,bonusOk=false;
+  if(vKbgDays>=124&&mKbgDays>=124){ const lo=Math.min(vKbgDays,mKbgDays),hi=Math.max(vKbgDays,mKbgDays); if(lo/(lo+hi)>=0.4){bonus=2*C.bonusEach;bonusOk=true;} }
+  benefit+=bonus; householdLZ+=bonus;
+
+  let zv=0;
+  if(s.zv){ const kd=vKbgDays+mKbgDays; if(kd>0){ zv=(s.sys==='ea'?C.zvEa:C.zvKonto)*kd/365; householdLZ+=zv; } }
+
+  const sonder=(s.vEmp?2*s.vSal*vWork/365:0)+(s.mEmp?2*s.mSal*mWork/365:0);
+  householdLZ+=sonder;
+
+  let famBonus=0, karenzRefund=0;
+  if(s.tax){
+    famBonus=(s.vEmp||s.mEmp)?24*C.fbMonthly:0;
+    const g=ld=>{ const frac=Math.max(0,12-ld/dpm)/12; return Math.max(0, tariff(s.taxInc)*frac - tariff(s.taxInc*frac)); };
+    if(s.vEmp) for(const y in vLeaveYr) karenzRefund+=g(vLeaveYr[y]);
+    if(s.mEmp) for(const y in mLeaveYr) karenzRefund+=g(mLeaveYr[y]);
+  }
+  const taxTotal=famBonus+karenzRefund;
+  householdLZ+=taxTotal;
+
+  const windowMonths=(benefitEnd-msStart)/DAY/dpm;
+  const avgMonthly=windowMonths>0?householdLZ/windowMonths:0;
+  const vLeaveRate = vUgpMode?(s.vAlg+C.ugpSurcharge):(s.sys==='ea'?vEaKbg:kontoDaily);
+
+  return {segs,benefit,householdLZ,bonus,bonusOk,vKbgDays,mKbgDays,
+          papaMonths:vLeaveTotal/dpm, kontoDaily, kontoFlag, eaCapped, wgDaily,
+          zv, sonder, famBonus, karenzRefund, taxTotal, windowMonths, avgMonthly,
+          vAlgU, mAlgU, bMs, benefitEnd, DAY, vLeaveRate, vSalMonthly:s.vEmp?s.vSal:0 };
+}
+
+function corners(s){ const pm=simulate({...s,sys:'ea',vKar:14,vPapa:false,mKbg:2,mUgp:false}); return {maxPapa:pm.papaMonths}; }
+function baseline(s){ return simulate({...s,vKar:0,vPapa:false,sys:'konto',mKbg:12,mUgp:false}); }
+
+function render(){
+  const s=state, r=simulate(s), ref=corners(s), base=baseline(s), DAY=r.DAY;
+  $('wgShow').textContent=eur2(r.wgDaily)+' €';
+
+  $('kBenefit').textContent=eur(r.benefit)+' €';
+  $('kPapa').textContent=(r.papaMonths%1===0?String(r.papaMonths):r.papaMonths.toFixed(1)).replace('.',',')+' Mon.';
+  $('kPapaSub').textContent= s.vKar===0&&!(s.vEmp&&s.vPapa) ? 'kein eigener Leave-Block' : ('≈ '+Math.round(r.papaMonths*C.dpm)+' Tage zu Hause');
+
+  $('sHouse').textContent=eur(r.householdLZ)+' €';
+  $('sAvg').textContent=eur(r.avgMonthly)+' €';
+  const dAvg=r.avgMonthly-base.avgMonthly;
+  $('sAvgSub').innerHTML='über '+Math.round(r.windowMonths)+' Mon. · ggü. Basis '+sgn(dAvg)+eur(Math.abs(dAvg))+' €';
+  $('sRateF').textContent = (s.vKar===0&&papaOnly()===false) ? '–' : eur2(r.vLeaveRate)+' €/T';
+  $('sTax').textContent = s.tax ? eur(r.taxTotal)+' €' : '–';
+  const b=$('sBonus'); b.textContent=r.bonusOk?'+1.000 €':'nicht erfüllt'; b.className='badge '+(r.bonusOk?'yes':'no');
+
+  const frac=ref.maxPapa>0?Math.min(1,r.papaMonths/ref.maxPapa):0;
+  $('dot').style.left=(8+frac*84)+'%';
+
+  const dB=r.benefit-base.benefit, dH=r.householdLZ-base.householdLZ;
+  let costLine='';
+  if(s.vEmp && r.vSalMonthly>0){
+    const costPM=Math.round(Math.max(0,r.vSalMonthly*7/6-r.vLeaveRate*C.dpm));
+    costLine=`Jeder Karenzmonat des Vaters kostet ~<b>${eur(costPM)} €</b> Netto (inkl. anteiligem 13./14.; KBG gegengerechnet).<br>`;
+  }
+  $('tradeCap').innerHTML = costLine+
+    `<span style="color:var(--muted)">ggü. Basis „nur Mutter": Leistungen ${sgn(dB)}${eur(Math.abs(dB))} € · Papa&#8209;Zeit +${r.papaMonths.toFixed(1).replace('.',',')} Mon. · Haushalt ${sgn(dH)}${eur(Math.abs(dH))} €</span>`;
+
+  let w=[];
+  if(s.sys==='ea'&&r.eaCapped) w.push('Einkommensabh. KBG des Vaters endet spätestens am 365. Tag (Solo); darüber unbezahlte Karenz.');
+  if(s.sys==='konto'&&r.kontoFlag==='kurz') w.push('Gewählte KBG&#8209;Dauer kürzer als das Minimum (Tagsatz auf 41,14 € gedeckelt) — Dauer erhöhen.');
+  if(s.sys==='konto'&&r.kontoFlag==='lang') w.push('Gewählte KBG&#8209;Dauer übersteigt das Maximum (Tagsatz auf 17,65 € angehoben) — Dauer reduzieren.');
+  if(!s.vEmp&&!s.mEmp) w.push('Beide Eltern nicht erwerbstätig: kein einkommensabh. KBG (nur Sonderleistung 41,14 €/Tag), kein Familienzeitbonus, keine Karenz&#8209;Steuerrückerstattung. Auch kein Familienbonus (keine Lohnsteuer, gegen die er wirken könnte) und kein Kindermehrbetrag (ALG zählt nicht als aktive Einkünfte).');
+  if(!s.vEmp&&s.vPapa) w.push('Familienzeitbonus/Papamonat setzt Erwerbstätigkeit voraus — beim nicht erwerbstätigen Vater nicht möglich (wird ignoriert).');
+  if(s.mUgp&&!s.mEmp&&s.mKbg>C.ugpMaxMonths) w.push('UGP der Mutter ist auf ~9 Monate begrenzt; danach Selbstständigkeit (nicht modelliert, 0 €).');
+  if((!s.vEmp&&r.vAlgU>0)||(!s.mEmp&&r.mAlgU>0)) w.push('ALG außerhalb von Wochengeld/KBG angesetzt — Verfügbarkeit vorausgesetzt; begrenzt (hier ~30 Wochen), danach Notstandshilfe meist 0 € wegen Partnereinkommen.');
+  if(!s.mUgp&&s.vKar>0&&s.mKbg>0&&!s.vUgp) w.push('Vater&#8209;KBG und Mutter&#8209;KBG laufen sequenziell — gleichzeitiger KBG&#8209;Bezug ist ausgeschlossen (max. 31 Tage Überschneidung beim Wechsel, max. 2 Wechsel, Block ≥ 61 Tage).');
+  if(s.tax) w.push('Steuerwerte sind Schätzungen: Familienbonus '+eur(r.famBonus)+' € (24 Mon.) + Karenz&#8209;Rückerstattung '+eur(r.karenzRefund)+' €. Echte Höhe via FinanzOnline&#8209;ANV.');
+  const wEl=$('warn'); if(w.length){wEl.classList.add('show');wEl.innerHTML='⚠︎ '+w.join('<br>⚠︎ ');}else{wEl.classList.remove('show');}
+
+  const tb=$('ledger').querySelector('tbody'); tb.innerHTML='';
+  const fmt=ms=>new Date(ms).toLocaleDateString('de-AT',{day:'2-digit',month:'short',year:'2-digit',timeZone:'UTC'});
+  const tagFor=l=> l==='Papamonat'?'<span class="tag papa">Papamonat</span>'
+              : l.indexOf('Karenz')===0?`<span class="tag karenz">${l}</span>`
+              : l==='KBG'?'<span class="tag kbgm">KBG</span>'
+              : l==='Wochengeld'?'<span class="tag wg">Wochengeld</span>'
+              : l==='UGP'?'<span class="tag ugp">UGP</span>'
+              : l==='ALG'?'<span class="tag alg">ALG</span>'
+              : l==='Gehalt'?'<span class="tag arbeit">Gehalt</span>'
+              : '<span class="tag none">—</span>';
+  $('ledgerTitle').textContent = ({week:'Wochen-Ledger',month:'Monats-Ledger',phase:'Phasen-Ledger'})[s.ledgerView];
+  const mStartMs=r.bMs-56*DAY;
+  function makeBucket(a,b){
+    let fSum=0,mSum=0; const fL={},mL={};
+    r.segs.forEach(g=>{ const ss=Math.max(a,g.start), ee=Math.min(b,g.end); if(ee>ss){ const d=(ee-ss)/DAY, fr=g.fSum/g.days, mr=g.mSum/g.days; fSum+=fr*d; mSum+=mr*d; fL[g.fLab]=(fL[g.fLab]||0)+d; mL[g.mLab]=(mL[g.mLab]||0)+d; } });
+    const dom=o=>{let k='—',best=-1;for(const x in o){if(o[x]>best){best=o[x];k=x;}}return k;};
+    return {start:a,end:b,days:(b-a)/DAY,fLab:dom(fL),mLab:dom(mL),fSum,mSum};
+  }
+  let rows=[];
+  if(s.ledgerView==='phase'){ rows=r.segs; }
+  else if(s.ledgerView==='week'){ for(let a=mStartMs; a<r.benefitEnd; a+=7*DAY) rows.push(makeBucket(a, Math.min(a+7*DAY, r.benefitEnd))); }
+  else { let a=mStartMs; while(a<r.benefitEnd){ const d=new Date(a); const nx=Date.UTC(d.getUTCFullYear(), d.getUTCMonth()+1, 1); const b=Math.min(nx, r.benefitEnd); rows.push(makeBucket(a,b)); a=b; } }
+
+  let sF=0,sM=0,sH=0;
+  rows.forEach(g=>{
+    const wk=g.days/7, h=g.fSum+g.mSum; sF+=g.fSum; sM+=g.mSum; sH+=h;
+    const tr=document.createElement('tr');
+    tr.innerHTML=`<td><b>${fmt(g.start)}</b> – ${fmt(g.end-DAY)}</td>
+      <td class="mono">${wk<10?wk.toFixed(1).replace('.',','):Math.round(wk)}</td>
+      <td class="cell-status">${tagFor(g.fLab)}<div class="cell-eur mono">${eur(g.fSum)} €</div></td>
+      <td class="cell-status">${tagFor(g.mLab)}<div class="cell-eur mono">${eur(g.mSum)} €</div></td>
+      <td class="mono">${eur(h)} €</td>`;
+    tb.appendChild(tr);
+  });
+  const note=document.createElement('tr');
+  note.innerHTML=`<td colspan="5" style="text-align:left;color:var(--muted);font-size:11.5px;padding:10px 10px 12px;line-height:1.55">
+    Mutterschutz ab <b>${fmt(r.bMs-56*DAY)}</b> · Geburt <b>${fmt(r.bMs)}</b> · Ende der Leistungen <b>${fmt(r.benefitEnd)}</b>.</td>`;
+  tb.appendChild(note);
+
+  const totWk=Math.round((r.benefitEnd-(r.bMs-56*DAY))/DAY/7);
+  let foot=`<tr class="sum"><td>Σ Leistungszeitraum</td><td class="mono">${totWk} Wo.</td><td class="mono">${eur(sF)} €</td><td class="mono">${eur(sM)} €</td><td class="mono">${eur(sH)} €</td></tr>`;
+  if(r.sonder>0) foot+=`<tr class="addrow"><td colspan="4">＋ 13./14. Gehalt (anteilig, netto)</td><td class="mono">+${eur(r.sonder)} €</td></tr>`;
+  if(r.bonus>0) foot+=`<tr class="addrow"><td colspan="4">＋ Partnerschaftsbonus</td><td class="mono">+${eur(r.bonus)} €</td></tr>`;
+  if(r.zv>0)    foot+=`<tr class="addrow"><td colspan="4">＋ Zuverdienst bei KBG (max., brutto)</td><td class="mono">+${eur(r.zv)} €</td></tr>`;
+  if(r.taxTotal>0) foot+=`<tr class="addrow"><td colspan="4">＋ Steuergutschrift ANV (Familienbonus ${eur(r.famBonus)} + Karenz ${eur(r.karenzRefund)})</td><td class="mono">+${eur(r.taxTotal)} €</td></tr>`;
+  foot+=`<tr class="grand"><td>Σ Haushalt gesamt</td><td></td><td></td><td></td><td class="mono">${eur(r.householdLZ)} €</td></tr>`;
+  $('ledger').querySelector('tfoot').innerHTML=foot;
+
+  $('sysHint').innerHTML = s.sys==='ea'
+    ? 'Erwerbstätiger Elternteil: 80&nbsp;% des Netto (max. 80,12 €/Tag). Nicht erwerbstätig: nur Sonderleistung 41,14 €/Tag.'
+    : 'Fixer Topf (15.016 / 18.760 €), auf 12–35 Monate streckbar; Tagsatz für beide gleich.';
+  $('mKbgHint').innerHTML = (s.mUgp&&!s.mEmp)
+    ? 'Monate im UGP (max. 9): Mutter bereitet die Gründung vor, ~ALG&#8209;Niveau statt KBG.'
+    : 'Monate, in denen die Mutter nach dem Wochengeld KBG bezieht (außerhalb davon: '+(s.mEmp?'Gehalt':'ALG')+').';
+  $('zvHint').textContent = s.sys==='ea' ? 'max. 8.600 €/Jahr (ea-Grenze)' : 'max. 18.000 €/Jahr (Konto-Grenze)';
+  $('vKarLab').textContent = s.vEmp?'Karenz / KBG ab Geburt':'KBG ab Geburt';
+
+  // Geburtstermin im Header
+  $('stampBirth').textContent = new Date(r.bMs).toLocaleDateString('de-AT',{day:'2-digit',month:'short',year:'numeric',timeZone:'UTC'});
+
+  // Fristen
+  const ET=r.bMs;
+  const monShift=(ms,n)=>{const d=new Date(ms);return Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+n,d.getUTCDate());};
+  const dl=[];
+  if(s.vEmp&&s.vPapa) dl.push({d:monShift(ET,-3),t:'Papamonat — Vorankündigung an Arbeitgeber',n:'Spätestens 3 Monate vor dem errechneten Termin, sonst kein Rechtsanspruch.',req:true});
+  dl.push({d:ET-56*DAY,t:'Schutzfrist / Mutterschutz beginnt',n:s.mEmp?'Beschäftigungsverbot der Mutter; Wochengeld ab hier.':'Wochengeld-Beginn (ALG×1,8) ab hier.',anchor:true});
+  dl.push({d:ET,t:'Errechneter Geburtstermin',n:'Ab Geburt: Familienbeihilfe, KBG und (falls zutreffend) Familienzeitbonus beantragbar.',anchor:true});
+  if(s.vEmp&&s.vPapa) dl.push({d:ET+7*DAY,t:'Papamonat — Antritt an Arbeitgeber melden',n:'Spätestens 1 Woche nach der Geburt.',req:true});
+  if(s.vEmp&&s.vKar>0) dl.push({d:ET+56*DAY,t:'Karenz Vater — Bekanntgabe an Arbeitgeber',n:'Bei Antritt im Anschluss an die Schutzfrist: spätestens 8 Wochen nach Geburt (sonst 3 Monate vor späterem Antritt).',req:true});
+  if(s.mEmp&&s.mKbg>0) dl.push({d:ET+56*DAY,t:'Karenz Mutter — Bekanntgabe an Arbeitgeber',n:'Spätestens am Ende der Schutzfrist, also 8 Wochen nach Geburt.',req:true});
+  if(s.vEmp&&s.vPapa) dl.push({d:ET+121*DAY,t:'Familienzeitbonus — Antrag bei ÖGK',n:'Binnen 121 Tagen ab Geburt einbringen; das Geld selbst innerhalb von 91 Tagen beziehen.',req:true});
+  dl.push({d:ET+182*DAY,t:'Kinderbetreuungsgeld — spätester sinnvoller Antrag',n:'Ab Geburt möglich; rückwirkend werden höchstens 182 Tage ausbezahlt.',anchor:false});
+  dl.sort((a,b)=>a.d-b.d);
+
+  const today=Date.now();
+  const fmtD=ms=>new Date(ms).toLocaleDateString('de-AT',{day:'2-digit',month:'short',year:'2-digit',timeZone:'UTC'});
+  $('dlList').innerHTML = dl.map(x=>{
+    let flag='';
+    if(!x.anchor){
+      if(x.d<today) flag='<span class="dl-flag over">vorbei</span>';
+      else { const days=Math.ceil((x.d-today)/DAY); if(days<=30) flag='<span class="dl-flag soon">in '+days+' T</span>'; else flag='<span class="dl-flag ok">offen</span>'; }
+    }
+    const cls='dl'+(x.req?' req':'')+(x.anchor?' anchor':'');
+    return `<div class="${cls}"><div class="dl-date">${fmtD(x.d)}</div><div><div class="dl-title">${x.t}</div><div class="dl-note">${x.n}</div></div><div>${flag}</div></div>`;
+  }).join('');
+}
+function papaOnly(){ return state.vEmp && state.vPapa && state.vKar===0; }
+
+// --- bindings ---
+function syncEmpUI(){
+  $('vSalWrap').style.display=state.vEmp?'block':'none';
+  $('vNonWrap').style.display=state.vEmp?'none':'block';
+  $('vPapaWrap').style.display=state.vEmp?'block':'none';
+  $('mSalWrap').style.display=state.mEmp?'block':'none';
+  $('mNonWrap').style.display=state.mEmp?'none':'block';
+  [...$('vEmpSeg').children].forEach(x=>x.classList.toggle('on',(x.dataset.v==='emp')===state.vEmp));
+  [...$('mEmpSeg').children].forEach(x=>x.classList.toggle('on',(x.dataset.m==='emp')===state.mEmp));
+  [...$('vModeSeg').children].forEach(x=>x.classList.toggle('on',(x.dataset.vm==='ugp')===state.vUgp));
+  [...$('mModeSeg').children].forEach(x=>x.classList.toggle('on',(x.dataset.mm==='ugp')===state.mUgp));
+}
+$('birth').addEventListener('change',e=>{ if(e.target.value){ state.birthISO=e.target.value; render(); } });
+$('sysSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  state.sys=b.dataset.sys;[...$('sysSeg').children].forEach(x=>x.classList.toggle('on',x===b));render();});
+$('viewSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  state.ledgerView=b.dataset.view;[...$('viewSeg').children].forEach(x=>x.classList.toggle('on',x===b));render();});
+$('vEmpSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return; state.vEmp=b.dataset.v==='emp'; syncEmpUI(); render();});
+$('mEmpSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return; state.mEmp=b.dataset.m==='emp'; syncEmpUI(); render();});
+$('vModeSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return; state.vUgp=b.dataset.vm==='ugp'; syncEmpUI(); render();});
+$('mModeSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return; state.mUgp=b.dataset.mm==='ugp'; syncEmpUI(); render();});
+$('vKar').addEventListener('input',e=>{state.vKar=+e.target.value;$('vKarVal').textContent=state.vKar+' Mon.';render();});
+$('mKbg').addEventListener('input',e=>{state.mKbg=+e.target.value;$('mKbgVal').textContent=state.mKbg+' Mon.';render();});
+$('vPapa').addEventListener('change',e=>{state.vPapa=e.target.checked;render();});
+$('zv').addEventListener('change',e=>{state.zv=e.target.checked;render();});
+$('tax').addEventListener('change',e=>{state.tax=e.target.checked;$('taxWrap').style.display=e.target.checked?'block':'none';render();});
+$('vSal').addEventListener('input',e=>{state.vSal=parseNum(e.target.value);render();});
+$('vSal').addEventListener('blur',e=>{e.target.value=eur(state.vSal);});
+$('mSal').addEventListener('input',e=>{state.mSal=parseNum(e.target.value);render();});
+$('mSal').addEventListener('blur',e=>{e.target.value=eur(state.mSal);});
+$('vAlg').addEventListener('input',e=>{state.vAlg=parseNum(e.target.value);render();});
+$('vAlg').addEventListener('blur',e=>{e.target.value=eur2(state.vAlg);});
+$('mAlg').addEventListener('input',e=>{state.mAlg=parseNum(e.target.value);render();});
+$('mAlg').addEventListener('blur',e=>{e.target.value=eur2(state.mAlg);});
+$('taxInc').addEventListener('input',e=>{state.taxInc=parseNum(e.target.value);render();});
+$('taxInc').addEventListener('blur',e=>{e.target.value=eur(state.taxInc);});
+
+const presets={
+  base:{sys:'konto',vKar:0,vPapa:false,mKbg:24,mUgp:false},
+  geld:{sys:'konto',vKar:0,vPapa:false,mKbg:12,mUgp:false},
+  papa:{sys:'ea',vKar:14,vPapa:false,mKbg:2,mUgp:false},
+  balance:{sys:'ea',vKar:5,vPapa:false,mKbg:6,mUgp:false},
+};
+document.querySelectorAll('.presets button').forEach(btn=>btn.addEventListener('click',()=>{
+  Object.assign(state,presets[btn.dataset.preset]);
+  [...$('sysSeg').children].forEach(x=>x.classList.toggle('on',x.dataset.sys===state.sys));
+  $('vKar').value=state.vKar;$('vKarVal').textContent=state.vKar+' Mon.';
+  $('mKbg').value=state.mKbg;$('mKbgVal').textContent=state.mKbg+' Mon.';
+  $('vPapa').checked=state.vPapa;
+  syncEmpUI(); render();
+}));
+
+const bar=$('bar'); let dragging=false;
+function setFromBar(clientX){
+  const rect=bar.getBoundingClientRect();
+  let f=Math.max(0,Math.min(1,(clientX-rect.left)/rect.width));
+  const months=Math.round(f*(+$('vKar').max));
+  if(months!==state.vKar){ state.vKar=months; $('vKar').value=months; $('vKarVal').textContent=months+' Mon.'; render(); }
+}
+bar.addEventListener('pointerdown',e=>{dragging=true;bar.classList.add('drag');bar.setPointerCapture(e.pointerId);setFromBar(e.clientX);});
+bar.addEventListener('pointermove',e=>{if(dragging)setFromBar(e.clientX);});
+bar.addEventListener('pointerup',()=>{dragging=false;bar.classList.remove('drag');});
+bar.addEventListener('pointercancel',()=>{dragging=false;bar.classList.remove('drag');});
+
+syncEmpUI(); render();
+</script>
+</body>
+</html>
